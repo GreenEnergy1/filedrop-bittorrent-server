@@ -43,7 +43,7 @@ Set values in a `.env` file beside `app.py` or as environment variables. Existin
 | `FILEDROP_DIR` | Saved setup choice, otherwise `./files` | Folder to share |
 | `FILEDROP_HOST` | `0.0.0.0` | Interface to listen on |
 | `FILEDROP_PORT` | `1080` | HTTP port |
-| `FILEDROP_TITLE` | `FileZ` | Heading shown on the page |
+| `FILEDROP_TITLE` | `FileDrop` | Heading shown on the page |
 | `FILEDROP_NAME` | Hostname-based name | Friendly name advertised to discovery clients |
 | `FILEDROP_TORRENT_CREATOR` | `py3createtorrent` | Torrent creation executable |
 | `FILEDROP_TRACKER_URL` | Empty | Optional announce URL for a tracker you operate |
