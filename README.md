@@ -10,7 +10,7 @@ The BitTorrent-enabled member of the FileDrop ecosystem. It provides a browser-b
 - On-demand SHA-256 checksums.
 - mDNS/DNS-SD advertisement using `_filedrop._tcp.local.`.
 - Health endpoint at `/healthz`.
-- Windows service installation scripts using NSSM.
+- Native background service installation for Windows (NSSM), Linux (systemd), and macOS (LaunchAgent).
 - Electron discovery client that finds FileDrop servers on the LAN and opens the selected server in the system browser.
 
 ## Run the server
@@ -65,9 +65,17 @@ The server currently generates torrents while building the file listing. Opening
 
 The Electron client lives in [client/](client/). It discovers FileDrop servers over mDNS/DNS-SD, checks their health, and opens the chosen server in the system browser. It is a discovery launcher, not an embedded file browser or transfer client. The client targets Windows, macOS, and Linux; Android is a separate future target.
 
-## Windows service
+## Run as a background service
 
-Run `install_service.bat` from an Administrator terminal to install the server as the `Filedrop` Windows service using NSSM. The installer configures automatic restart, logs, and firewall rules for the HTTP port and mDNS discovery. Run `uninstall_service.bat` to remove the service. Keep `nssm.exe` beside the script or make it available on `PATH`.
+The server can run under each platform's native service manager:
+
+- **Windows:** Run `install_service.bat` as Administrator. NSSM must be on `PATH` or beside the script.
+- **Linux:** Run `chmod +x install_service.sh && ./install_service.sh`. This installs a systemd user service.
+- **macOS:** Run `chmod +x install_service.sh && ./install_service.sh`. This installs a per-user LaunchAgent that starts when you log in.
+
+The Linux service starts with your user session. To keep it running after logout and start it at boot, enable lingering with `sudo loginctl enable-linger "$USER"`. The Linux and macOS installer creates a virtual environment, installs dependencies, and performs first-run folder setup before registering the service.
+
+Remove the service with `uninstall_service.bat` on Windows or `./uninstall_service.sh` on Linux/macOS. These scripts do not delete your shared files or settings.
 
 ## Security
 
