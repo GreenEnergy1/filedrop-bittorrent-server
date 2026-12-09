@@ -2,10 +2,13 @@
 """Install or remove FileDrop as a native per-user background service."""
 import os, plistlib, subprocess, sys
 from pathlib import Path
+from config import Config
 ROOT = Path(__file__).resolve().parent
 PYTHON = Path(sys.executable).resolve()
-LABEL = "local.filedrop.server"
-PORT = os.environ.get("FILEDROP_PORT", "1080")
+IS_TORRENT = (ROOT / "torrent_manager.py").exists()
+SERVICE_FILE = "filedrop-bittorrent.service" if IS_TORRENT else SERVICE_FILE
+LABEL = "local.filedrop.bittorrent-server" if IS_TORRENT else "local.filedrop.server"
+PORT = str(Config.PORT)
 def run(*args, check=True): return subprocess.run(args, check=check)
 def unit_text():
     def q(value): return '"' + str(value).replace("\\", "\\\\").replace('"', '\\"').replace("%", "%%") + '"'
@@ -13,9 +16,9 @@ def unit_text():
 def install_linux():
     folder = Path.home() / ".config/systemd/user"
     folder.mkdir(parents=True, exist_ok=True)
-    (folder / "filedrop.service").write_text(unit_text(), encoding="utf-8")
+    (folder / SERVICE_FILE).write_text(unit_text(), encoding="utf-8")
     run("systemctl", "--user", "daemon-reload")
-    run("systemctl", "--user", "enable", "--now", "filedrop.service")
+    run("systemctl", "--user", "enable", "--now", "SERVICE_FILE")
     print('Installed systemd user service. For startup without login: sudo loginctl enable-linger "$USER".')
 def uninstall_linux():
     run("systemctl", "--user", "disable", "--now", "filedrop.service", check=False)
