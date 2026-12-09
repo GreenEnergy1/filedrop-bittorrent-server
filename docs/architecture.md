@@ -1,6 +1,6 @@
 # BitTorrent Server Architecture
 
-This document describes the implementation currently present in `filedrop-main/`. It distinguishes implemented behavior from ecosystem plans and does not assume that a tracker, authentication layer, or embedded desktop client exists.
+This document describes the implementation in this repository. It distinguishes current behavior from ecosystem plans and does not assume that a tracker, authentication layer, or standalone desktop client exists.
 
 ## 1. Runtime overview
 
@@ -8,7 +8,7 @@ The server is a Flask application served by Waitress. Its main responsibilities 
 
 1. Resolve the configured share directory.
 2. Enumerate visible files recursively.
-3. generate torrent metadata for shared files.
+3. Generate torrent metadata for shared files.
 4. Optionally register those torrents with qBittorrent.
 5. Serve the file index, direct downloads, torrent files, and checksums.
 6. Advertise the service through mDNS/DNS-SD while running.
@@ -36,7 +36,7 @@ The listing excludes hidden paths and generated `.torrent` sidecars. Files are s
 - If a tracker URL is configured, it is passed to the creator as an announce URL.
 - The default tracker setting is empty. The application does not provide or operate a tracker.
 
-Torrent generation currently happens as part of building the file listing, not only when a user clicks a torrent link. As a result, opening the index can trigger generation work for every eligible file.
+Torrent generation currently happens as part of building the file listing, not only when a user clicks a torrent link. Opening the index can trigger generation work for every eligible file.
 
 ## 4. Optional qBittorrent integration
 
@@ -57,7 +57,7 @@ The server advertises the same mDNS/DNS-SD service type used by the regular File
 
 mDNS only helps clients find the HTTP server on a local network. It is not BitTorrent peer discovery and does not make a torrent swarm reachable by itself.
 
-The current documentation describes DHT, Peer Exchange, and Local Peer Discovery as possible peer-discovery mechanisms depending on client settings and network policy. A tracker URL is optional and must refer to a tracker that the operator actually runs. A qBittorrent Web UI URL is not a tracker URL.
+DHT, Peer Exchange, and Local Peer Discovery may provide peer-discovery mechanisms depending on client settings and network policy. A tracker URL is optional and must refer to a tracker that the operator actually runs. A qBittorrent Web UI URL is not a tracker URL.
 
 ## 6. File safety and access control
 
@@ -76,11 +76,11 @@ Configuration is read from environment variables and a local `.env` file. The ma
 - `FILEDROP_TRACKER_URL`: optional announce URL.
 - `FILEDROP_QBITTORRENT_URL`, `FILEDROP_QBITTORRENT_USERNAME`, and `FILEDROP_QBITTORRENT_PASSWORD`: qBittorrent Web UI connection details.
 
-See [the application README](../filedrop-main/README.md) for defaults and setup instructions.
+See [the root README](../README.md) for setup instructions and defaults.
 
-## 8. Repository state and planned separation
+## 8. Repository boundaries
 
-The implementation currently lives under `filedrop-main/`, rather than at the repository root. A copy of the Electron discovery client is also present under `filedrop-main/client/`.
+The server source now lives at the repository root. The Electron discovery client is currently bundled under `client/` and duplicated in the regular FileDrop repository.
 
 The intended ecosystem has three independently maintained repositories:
 
@@ -88,4 +88,4 @@ The intended ecosystem has three independently maintained repositories:
 - `filedrop-bittorrent-server`: this BitTorrent-enabled server.
 - `Filedrop-client`: shared discovery and connection client.
 
-The client has not yet been extracted. Do not delete the nested copy until the standalone repository has been created, populated, and verified. The source layout can be flattened in a separate cleanup after preserving the current application and validating its launch scripts and service installer.
+The client has not yet been extracted. Do not delete the nested copy until the standalone repository has been created, populated, and verified.

@@ -1,114 +1,107 @@
 # FileDrop BitTorrent Server
 
-The BitTorrent-enabled member of the FileDrop ecosystem. It provides a browser-based file index and direct downloads, while also generating BitTorrent `.torrent` files and optionally registering shared files with qBittorrent for seeding.
+The BitTorrent-enabled member of the FileDrop ecosystem. It provides a browser-based file index and direct downloads, generates BitTorrent `.torrent` files, and can optionally register shared files with qBittorrent for seeding.
 
-This repository currently keeps the application source under `filedrop-main/`. The documentation below reflects that layout; the source has not yet been moved to the repository root.
+## Features
 
-## What it does
+- Recursive file listing, newest first, with hidden paths excluded.
+- Direct downloads and generated BitTorrent torrent-file downloads.
+- Optional qBittorrent Web API integration to seed existing shared files.
+- On-demand SHA-256 checksums.
+- mDNS/DNS-SD advertisement using `_filedrop._tcp.local.`.
+- Health endpoint at `/healthz`.
+- Windows service installation scripts using NSSM.
+- Electron discovery client that finds FileDrop servers on the LAN and opens the selected server in the system browser.
 
-- Shares files from a configured directory over HTTP.
-- Generates a sidecar `.torrent` file for each shared file when the file index is built.
-- Offers both direct-download and torrent-download links.
-- Optionally asks a local qBittorrent instance to add the torrent and seed the existing file.
-- Computes SHA-256 checksums on demand.
-- Advertises the server on the local network using mDNS/DNS-SD.
-- Provides a health endpoint at `/healthz`.
-- Includes Windows service scripts using NSSM.
-
-## How the pieces fit together
-
-```text
-Browser
-  ├── /                  file index
-  ├── /download/<path>   direct download
-  ├── /torrent/<path>    .torrent download
-  ├── /checksum/<path>   SHA-256 JSON response
-  └── /healthz           health check
-
-Flask + Waitress
-  ├── torrent_manager.py
-  │     ├── py3createtorrent
-  │     └── optional qBittorrent Web API
-  └── discovery.py       mDNS/DNS-SD advertisement
-```
-
-The qBittorrent integration is optional. Without it, the server can still generate and serve torrent files, but it does not seed the content itself. Torrent peers still need a viable discovery path: a configured tracker, or supported DHT/Peer Exchange/Local Peer Discovery behavior.
-
-## Run it
-
-From the application directory:
+## Run the server
 
 **Windows**
 ```bat
-cd filedrop-main
 run.bat
 ```
 
 **Linux / macOS**
 ```bash
-cd filedrop-main
 ./run.sh
 ```
 
-The launcher installs the Python dependencies and starts the server. On first run, the setup flow asks which directory to share. See [the application README](filedrop-main/README.md) for the complete setup and configuration guide.
+The launcher creates a virtual environment, installs dependencies, and starts the server. On first run, it asks which directory to share; the choice is saved in `settings.json`. Run `python setup.py` to change it later.
 
 ## Requirements
 
-- Python (the application uses Flask and Waitress).
-- Dependencies listed in [requirements.txt](filedrop-main/requirements.txt).
-- `py3createtorrent` for generating torrent files.
+- Python and the packages in [requirements.txt](requirements.txt).
+- `py3createtorrent` for torrent generation.
 - Optional: qBittorrent with its Web UI enabled for automatic seeding.
-- Optional: a tracker that you operate, configured through `FILEDROP_TRACKER_URL`.
+- Optional: a tracker you operate, configured through `FILEDROP_TRACKER_URL`.
 
 ## Configuration
 
-Configuration is documented in [filedrop-main/README.md](filedrop-main/README.md). Important settings include:
+Set values in a `.env` file beside `app.py` or as environment variables. Existing process/system environment variables take precedence over `.env`.
 
-| Variable | Purpose |
-| --- | --- |
-| `FILEDROP_DIR` | Directory to share |
-| `FILEDROP_HOST` | Bind interface; defaults to `0.0.0.0` |
-| `FILEDROP_PORT` | HTTP port; defaults to `1080` |
-| `FILEDROP_TORRENT_CREATOR` | Torrent-generation executable |
-| `FILEDROP_TRACKER_URL` | Optional tracker announce URL |
-| `FILEDROP_QBITTORRENT_URL` | qBittorrent Web UI base URL |
-| `FILEDROP_QBITTORRENT_USERNAME` | qBittorrent Web UI username |
-| `FILEDROP_QBITTORRENT_PASSWORD` | qBittorrent Web UI password |
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `FILEDROP_DIR` | Saved setup choice, otherwise `./files` | Folder to share |
+| `FILEDROP_HOST` | `0.0.0.0` | Interface to listen on |
+| `FILEDROP_PORT` | `1080` | HTTP port |
+| `FILEDROP_TITLE` | `FileZ` | Heading shown on the page |
+| `FILEDROP_NAME` | Hostname-based name | Friendly name advertised to discovery clients |
+| `FILEDROP_TORRENT_CREATOR` | `py3createtorrent` | Torrent creation executable |
+| `FILEDROP_TRACKER_URL` | Empty | Optional announce URL for a tracker you operate |
+| `FILEDROP_QBITTORRENT_URL` | `http://127.0.0.1:8080` | qBittorrent Web UI base URL |
+| `FILEDROP_QBITTORRENT_USERNAME` | `admin` | qBittorrent Web UI username |
+| `FILEDROP_QBITTORRENT_PASSWORD` | Empty | qBittorrent Web UI password |
 
-## Security model
+## BitTorrent and qBittorrent
 
-This is a trusted-network file-sharing service, not a public hosting platform.
+qBittorrent is optional. Without it, the server can still generate and serve `.torrent` files, but it does not seed the content itself.
 
-- There is no user authentication or transport encryption in the current server.
-- Anyone who can reach the HTTP server can list and download the shared files.
-- Keep the qBittorrent Web UI private and preferably bound to localhost.
-- Do not expose the server port to the public internet or forward it through your router.
-- mDNS discovery makes a server easier to find; it does not authenticate clients.
+To enable automatic seeding, enable qBittorrent's Web UI and configure the `FILEDROP_QBITTORRENT_*` variables. Keep the Web UI private, preferably bound to localhost, and use strong credentials. The server submits the generated torrent with the existing file's directory as its save path so qBittorrent can verify and seed the existing content.
+
+A tracker URL must point to a real tracker that you operate. The qBittorrent Web UI on port 8080 is not a tracker. With no tracker configured, peer discovery depends on DHT, Peer Exchange, and Local Peer Discovery where supported and permitted by the network.
+
+The server currently generates torrents while building the file listing. Opening the index can therefore trigger work for every eligible file; lazy or asynchronous generation may be a future optimization.
+
+## Discovery client
+
+The Electron client lives in [client/](client/). It discovers FileDrop servers over mDNS/DNS-SD, checks their health, and opens the chosen server in the system browser. It is a discovery launcher, not an embedded file browser or transfer client. The client targets Windows, macOS, and Linux; Android is a separate future target.
+
+## Windows service
+
+Run `install_service.bat` from an Administrator terminal to install the server as the `Filedrop` Windows service using NSSM. The installer configures automatic restart, logs, and firewall rules for the HTTP port and mDNS discovery. Run `uninstall_service.bat` to remove the service. Keep `nssm.exe` beside the script or make it available on `PATH`.
+
+## Security
+
+This is intended for trusted local networks, not public hosting.
+
+- There is no user authentication or TLS.
+- Anyone who can reach the HTTP server can list and download shared files.
+- mDNS discovery is not authentication.
+- Do not expose the HTTP port to the public internet or forward it through your router.
+- Keep the qBittorrent Web UI private and never commit its credentials.
 
 ## Repository layout
 
 ```text
 .
-├── README.md
-└── filedrop-main/
-    ├── app.py
-    ├── config.py
-    ├── discovery.py
-    ├── torrent_manager.py
-    ├── requirements.txt
-    ├── templates/
-    ├── static/
-    ├── client/          # currently duplicated; planned extraction
-    ├── run.bat
-    ├── run.sh
-    └── ...
+├── app.py
+├── config.py
+├── discovery.py
+├── torrent_manager.py
+├── requirements.txt
+├── templates/
+├── static/
+├── client/
+├── files/
+├── run.bat
+├── run.sh
+├── install_service.bat
+└── uninstall_service.bat
 ```
 
-See [docs/architecture.md](docs/architecture.md) for implementation details and [the ecosystem architecture](https://github.com/GreenEnergy1/filedrop/blob/main/docs/ecosystem-architecture.md) for how this server is intended to relate to the HTTP server and shared client.
+See [docs/architecture.md](docs/architecture.md) for implementation details and [the ecosystem architecture](https://github.com/GreenEnergy1/filedrop/blob/main/docs/ecosystem-architecture.md) for the relationship between the regular HTTP server, this BitTorrent server, and the shared client.
 
-## Current boundaries
+## Project boundaries
 
 - This repository owns torrent generation and optional qBittorrent seeding.
 - The regular HTTP FileDrop server remains a separate project.
-- The Electron discovery client is intended to become the standalone `Filedrop-client` repository. It has not yet been extracted from this repository.
-- The client currently discovers servers and opens the selected server in the system browser; it is not an embedded torrent or file-transfer client.
+- The Electron discovery client is intended to become the standalone `Filedrop-client` repository. It has not yet been extracted.
