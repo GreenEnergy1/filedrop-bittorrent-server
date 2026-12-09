@@ -2,7 +2,7 @@
 setlocal
 cd /d "%~dp0"
 set "ROOT=%CD%"
-set "SVC=Filedrop"
+set "SVC=Filedrop-BitTorrent"
 set "PORT=1080"
 
 net session >nul 2>&1
@@ -44,7 +44,7 @@ if not exist logs mkdir logs
 
 "%NSSM%" install %SVC% "%ROOT%\venv\Scripts\python.exe" "%ROOT%\app.py"
 "%NSSM%" set %SVC% AppDirectory "%ROOT%"
-"%NSSM%" set %SVC% DisplayName "Filedrop"
+"%NSSM%" set %SVC% DisplayName "Filedrop-BitTorrent"
 "%NSSM%" set %SVC% Description "Serves a simple downloads page for a folder of files."
 "%NSSM%" set %SVC% Start SERVICE_AUTO_START
 "%NSSM%" set %SVC% AppEnvironmentExtra FILEDROP_PORT=%PORT%
@@ -54,14 +54,14 @@ if not exist logs mkdir logs
 "%NSSM%" set %SVC% AppRotateBytes 1048576
 "%NSSM%" set %SVC% AppExit Default Restart
 
-netsh advfirewall firewall add rule name="Filedrop" dir=in action=allow protocol=TCP localport=%PORT% >nul
-netsh advfirewall firewall add rule name="Filedrop Discovery" dir=in action=allow protocol=UDP localport=5353 remoteip=localsubnet >nul
+netsh advfirewall firewall add rule name="Filedrop-BitTorrent" dir=in action=allow protocol=TCP localport=%PORT% >nul
+netsh advfirewall firewall add rule name="Filedrop-BitTorrent Discovery" dir=in action=allow protocol=UDP localport=5353 remoteip=localsubnet >nul
 
 "%NSSM%" start %SVC%
 if errorlevel 1 goto :failed
 
 echo.
-echo Filedrop is running as a Windows service on port %PORT% and advertising itself on the LAN.
+echo Filedrop-BitTorrent is running as a Windows service on port %PORT% and advertising itself on the LAN.
 echo Open http://localhost:%PORT% to browse the selected folder.
 pause
 exit /b 0
