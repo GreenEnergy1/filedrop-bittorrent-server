@@ -11,7 +11,7 @@ The BitTorrent-enabled member of the FileDrop ecosystem. It provides a browser-b
 - mDNS/DNS-SD advertisement using `_filedrop._tcp.local.`.
 - Health endpoint at `/healthz`.
 - Native background service installation for Windows (NSSM), Linux (systemd), and macOS (LaunchAgent).
-- Electron discovery client that finds FileDrop servers on the LAN and opens the selected server in the system browser.
+- Advertises the server over mDNS/DNS-SD for discovery by the separately maintained FileDrop desktop client.
 
 ## Run the server
 
@@ -30,7 +30,6 @@ The launcher creates a virtual environment, installs dependencies, and starts th
 ## Requirements
 
 - Python 3.10+ and the packages in [requirements.txt](requirements.txt).
-- For the Electron discovery client: Node.js 22.12+ and npm.
 - `py3createtorrent` for torrent generation.
 - Optional: qBittorrent with its Web UI enabled for automatic seeding.
 - Optional: a tracker you operate, configured through `FILEDROP_TRACKER_URL`.
@@ -62,9 +61,9 @@ A tracker URL must point to a real tracker that you operate. The qBittorrent Web
 
 The server currently generates torrents while building the file listing. Opening the index can therefore trigger work for every eligible file; lazy or asynchronous generation may be a future optimization.
 
-## Discovery client
+## Desktop client
 
-The Electron client lives in [client/](client/). It discovers FileDrop servers over mDNS/DNS-SD, checks their health, and opens the chosen server in the system browser. It is a discovery launcher, not an embedded file browser or transfer client. The client targets Windows, macOS, and Linux; Android is a separate future target.
+The shared Electron discovery client is maintained separately in [GreenEnergy1/Filedrop-client](https://github.com/GreenEnergy1/Filedrop-client). It discovers FileDrop servers over mDNS/DNS-SD, checks their health, and opens the chosen server in the system browser. It is a discovery launcher, not an embedded file browser or transfer client. Client dependencies and packaging instructions belong in that repository.
 
 ## Run as a background service
 
@@ -113,4 +112,4 @@ See [docs/architecture.md](docs/architecture.md) for implementation details and 
 
 - This repository owns torrent generation and optional qBittorrent seeding.
 - The regular HTTP FileDrop server remains a separate project.
-- The Electron discovery client is intended to become the standalone `Filedrop-client` repository. It has not yet been extracted.
+- The shared Electron discovery client belongs in the standalone [Filedrop-client repository](https://github.com/GreenEnergy1/Filedrop-client), not in this server repository. Its source is being moved there separately.
