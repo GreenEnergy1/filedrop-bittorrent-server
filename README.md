@@ -98,7 +98,6 @@ This is intended for trusted local networks, not public hosting.
 ├── requirements.txt
 ├── templates/
 ├── static/
-├── client/
 ├── files/
 ├── run.bat
 ├── run.sh
