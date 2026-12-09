@@ -29,7 +29,8 @@ The launcher creates a virtual environment, installs dependencies, and starts th
 
 ## Requirements
 
-- Python and the packages in [requirements.txt](requirements.txt).
+- Python 3.10+ and the packages in [requirements.txt](requirements.txt).
+- For the Electron discovery client: Node.js 22.12+ and npm.
 - `py3createtorrent` for torrent generation.
 - Optional: qBittorrent with its Web UI enabled for automatic seeding.
 - Optional: a tracker you operate, configured through `FILEDROP_TRACKER_URL`.
