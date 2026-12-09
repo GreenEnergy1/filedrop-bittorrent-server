@@ -24,6 +24,7 @@ echo Using NSSM: "%NSSM%"
 "%NSSM%" stop %SVC%
 "%NSSM%" remove %SVC% confirm
 netsh advfirewall firewall delete rule name="Filedrop-BitTorrent" >nul
+netsh advfirewall firewall delete rule name="Filedrop-BitTorrent Discovery" >nul
 
 echo.
 echo The %SVC% service has been removed. Your files were not touched.
