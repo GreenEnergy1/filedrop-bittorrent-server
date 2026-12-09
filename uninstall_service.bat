@@ -1,6 +1,6 @@
 @echo off
 setlocal
-set "SVC=Filedrop"
+set "SVC=Filedrop-BitTorrent"
 
 net session >nul 2>&1
 if errorlevel 1 (
@@ -23,7 +23,7 @@ echo Using NSSM: "%NSSM%"
 
 "%NSSM%" stop %SVC%
 "%NSSM%" remove %SVC% confirm
-netsh advfirewall firewall delete rule name="Filedrop" >nul
+netsh advfirewall firewall delete rule name="Filedrop-BitTorrent" >nul
 
 echo.
 echo The %SVC% service has been removed. Your files were not touched.
