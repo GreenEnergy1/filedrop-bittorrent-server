@@ -80,7 +80,7 @@ See [the root README](../README.md) for setup instructions and defaults.
 
 ## 8. Repository boundaries
 
-The server source now lives at the repository root. The Electron discovery client is currently bundled under `client/` and duplicated in the regular FileDrop repository.
+The server source lives at the repository root. The Electron discovery client is a separate application and is not included in this repository.
 
 The intended ecosystem has three independently maintained repositories:
 
@@ -88,4 +88,4 @@ The intended ecosystem has three independently maintained repositories:
 - `filedrop-bittorrent-server`: this BitTorrent-enabled server.
 - `Filedrop-client`: shared discovery and connection client.
 
-The client has not yet been extracted. Do not delete the nested copy until the standalone repository has been created, populated, and verified.
+The standalone client repository is the intended home for all Electron source, Node dependencies, and packaging configuration. The user will populate that repository separately; do not treat its contents or build as verified until uploaded and inspected.
