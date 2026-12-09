@@ -47,7 +47,7 @@ class Config:
     FILES_DIR = configured_files_dir()
     HOST = os.environ.get("FILEDROP_HOST", "0.0.0.0")
     PORT = int(os.environ.get("FILEDROP_PORT", "1080"))
-    TITLE = os.environ.get("FILEDROP_TITLE", "FileZ")
+    TITLE = os.environ.get("FILEDROP_TITLE", "FileDrop")
     SERVICE_NAME = os.environ.get("FILEDROP_NAME", "")
     SERVER_ID = ensure_server_id()
 
