@@ -111,4 +111,8 @@ See [docs/architecture.md](docs/architecture.md) for implementation details and 
 
 - This repository owns torrent generation and optional qBittorrent seeding.
 - The regular HTTP FileDrop server remains a separate project.
-- The shared Electron discovery client belongs in the standalone [Filedrop-client repository](https://github.com/GreenEnergy1/Filedrop-client), not in this server repository. Its source is being moved there separately.
+- The shared Electron discovery client belongs in the standalone [Filedrop-client repository](https://github.com/GreenEnergy1/Filedrop-client), not in this server repository. Its source and build workflow are maintained there.
+
+## Shared protocol
+
+See [docs/protocol.md](docs/protocol.md) for the shared discovery contract, desktop-client compatibility, HTTP handoff, and outstanding LAN integration tests.
