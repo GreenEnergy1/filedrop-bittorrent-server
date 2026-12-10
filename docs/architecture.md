@@ -89,3 +89,7 @@ The intended ecosystem has three independently maintained repositories:
 - `Filedrop-client`: shared discovery and connection client.
 
 The standalone client repository is the intended home for all Electron source, Node dependencies, and packaging configuration. The user will populate that repository separately; do not treat its contents or build as verified until uploaded and inspected.
+
+## Shared protocol specification
+
+The shared discovery and HTTP health-check contract, current desktop-client compatibility, and runtime test gaps are detailed in [protocol.md](protocol.md).
