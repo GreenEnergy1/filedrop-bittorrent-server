@@ -4,16 +4,13 @@ from pathlib import Path
 
 from flask import Flask, abort, jsonify, render_template, send_from_directory
 
-from config import Config
-from torrent_manager import ensure_torrent, torrent_path_for
+from config import Config\nfrom torrent_manager import ensure_torrent, torrent_path_for
 
 app = Flask(__name__)
 app.config.from_object(Config)
 
 FILES_DIR = Path(Config.FILES_DIR).resolve()
 FILES_DIR.mkdir(parents=True, exist_ok=True)
-
-# (relative path, mtime, size) -> sha256, so big files are only hashed once
 _checksums = {}
 
 
@@ -29,43 +26,94 @@ def human_size(num_bytes: int) -> str:
         size /= 1024
         if size < 1024 or unit == "GB":
             return f"{size:.1f} {unit}"
+    return f"{size:.1f} GB"
+
+
+def file_icon(filename: str) -> str:
+    ext = Path(filename).suffix.lower().lstrip(".")
+    groups = {
+        "pdf": "pdf",
+        "zip": "zip", "rar": "zip", "7z": "zip", "tar": "zip", "gz": "zip",
+        "mp3": "music", "wav": "music", "flac": "music", "ogg": "music",
+        "m4a": "music", "aac": "music", "wma": "music",
+        "mp4": "video", "mkv": "video", "mov": "video", "avi": "video", "webm": "video",
+        "png": "image", "jpg": "image", "jpeg": "image", "gif": "image",
+        "webp": "image", "svg": "image", "bmp": "image",
+        "doc": "document", "docx": "document", "odt": "document", "rtf": "document",
+        "xls": "spreadsheet", "xlsx": "spreadsheet", "csv": "spreadsheet", "ods": "spreadsheet",
+        "ppt": "presentation", "pptx": "presentation", "odp": "presentation",
+        "py": "code", "js": "code", "ts": "code", "html": "code", "css": "code",
+        "json": "code", "xml": "code", "yml": "code", "yaml": "code", "sh": "code",
+        "txt": "text", "md": "text", "log": "text",
+    }
+    return groups.get(ext, "file")
 
 
 def list_files():
     items = []
     for path in FILES_DIR.rglob("*"):
-        if not path.is_file():
+        if path.is_symlink() or not path.is_file():
             continue
         rel = path.relative_to(FILES_DIR)
-        if is_hidden(rel) or path.name.endswith(".torrent"):
+        if is_hidden(rel):
             continue
         stat = path.stat()
+        if path.name.endswith(".torrent"):
+            continue
         torrent_status = "Torrent not generated"
         try:
             _, torrent_status = ensure_torrent(path)
         except (RuntimeError, OSError) as exc:
             torrent_status = str(exc)
-        
-        items.append(
-            {
-                "path": rel.as_posix(),
-                "size": stat.st_size,
-                "size_label": human_size(stat.st_size),
-                "modified": datetime.fromtimestamp(stat.st_mtime),
-                "torrent_available": torrent_path_for(path).is_file(),
-                "torrent_status": torrent_status,
-            }
+        items.append({
+            "path": rel.as_posix(), "name": path.name, "size": stat.st_size,
+            "size_label": human_size(stat.st_size),
+            "modified": datetime.fromtimestamp(stat.st_mtime),
+            "icon": file_icon(path.name),
+            "torrent_available": torrent_path_for(path).is_file(),
+            "torrent_status": torrent_status,
+        })
+    return sorted(items, key=lambda item: item["path"].lower())
+
+
+def build_tree(files):
+    root = {"kind": "folder", "name": "", "path": "", "children": {}, "size": 0}
+    for file_info in files:
+        parts = Path(file_info["path"]).parts
+        node = root
+        parent_parts = []
+        for part in parts[:-1]:
+            parent_parts.append(part)
+            folder_path = "/".join(parent_parts)
+            node = node["children"].setdefault(part, {
+                "kind": "folder", "name": part, "path": folder_path,
+                "children": {}, "size": 0,
+            })
+        node["children"][parts[-1]] = {**file_info, "kind": "file", "name": parts[-1]}
+
+    def finalize(node):
+        children = list(node["children"].values())
+        for child in children:
+            if child["kind"] == "folder":
+                finalize(child)
+                child["size_label"] = human_size(child["size"])
+        node["children"] = sorted(
+            children, key=lambda child: (child["kind"] != "folder", child["name"].lower())
         )
-    items.sort(key=lambda f: f["modified"], reverse=True)
-    return items
+        node["size"] = sum(child["size"] for child in node["children"])
+
+    finalize(root)
+    return root["children"]
 
 
 def resolve_file(filename: str):
-    """Return (relative path, absolute path) for a servable file, or 404."""
     rel = Path(filename)
     if rel.is_absolute() or is_hidden(rel):
         abort(404)
-    target = (FILES_DIR / rel).resolve()
+    candidate = FILES_DIR / rel
+    if candidate.is_symlink():
+        abort(404)
+    target = candidate.resolve()
     if FILES_DIR not in target.parents or not target.is_file():
         abort(404)
     return rel, target
@@ -74,13 +122,9 @@ def resolve_file(filename: str):
 @app.route("/")
 def index():
     files = list_files()
-    total = human_size(sum(f["size"] for f in files))
     return render_template(
-        "index.html",
-        title=Config.TITLE,
-        files=files,
-        total=total,
-        files_dir=str(FILES_DIR),
+        "index.html", title=Config.TITLE, files=files, tree=build_tree(files),
+        total=human_size(sum(item["size"] for item in files)), files_dir=str(FILES_DIR),
     )
 
 
@@ -123,7 +167,6 @@ def healthz():
 
 if __name__ == "__main__":
     import logging
-
     from waitress import serve
     from discovery import ServiceAdvertisement
 
