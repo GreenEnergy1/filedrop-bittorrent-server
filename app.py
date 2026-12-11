@@ -32,19 +32,19 @@ def human_size(num_bytes: int) -> str:
 def file_icon(filename: str) -> str:
     ext = Path(filename).suffix.lower().lstrip(".")
     groups = {
-        "pdf": "pdf",
-        "zip": "zip", "rar": "zip", "7z": "zip", "tar": "zip", "gz": "zip",
-        "mp3": "music", "wav": "music", "flac": "music", "ogg": "music",
-        "m4a": "music", "aac": "music", "wma": "music",
-        "mp4": "video", "mkv": "video", "mov": "video", "avi": "video", "webm": "video",
-        "png": "image", "jpg": "image", "jpeg": "image", "gif": "image",
-        "webp": "image", "svg": "image", "bmp": "image",
+        "pdf": "document-signed",
+        "zip": "archive", "rar": "archive", "7z": "archive", "tar": "archive", "gz": "archive",
+        "mp3": "file-music", "wav": "file-music", "flac": "file-music", "ogg": "file-music",
+        "m4a": "file-music", "aac": "file-music", "wma": "file-music",
+        "mp4": "video-camera", "mkv": "video-camera", "mov": "video-camera", "avi": "video-camera", "webm": "video-camera",
+        "png": "file-gif", "jpg": "file-gif", "jpeg": "file-gif", "gif": "file-gif",
+        "webp": "file-gif", "svg": "file-gif", "bmp": "file-gif",
         "doc": "document", "docx": "document", "odt": "document", "rtf": "document",
-        "xls": "spreadsheet", "xlsx": "spreadsheet", "csv": "spreadsheet", "ods": "spreadsheet",
-        "ppt": "presentation", "pptx": "presentation", "odp": "presentation",
-        "py": "code", "js": "code", "ts": "code", "html": "code", "css": "code",
-        "json": "code", "xml": "code", "yml": "code", "yaml": "code", "sh": "code",
-        "txt": "text", "md": "text", "log": "text",
+        "xls": "file", "xlsx": "file", "csv": "file", "ods": "file",
+        "ppt": "file", "pptx": "file", "odp": "file",
+        "py": "file", "js": "file", "ts": "file", "html": "file", "css": "file",
+        "json": "file", "xml": "file", "yml": "file", "yaml": "file", "sh": "file",
+        "txt": "document", "md": "document", "log": "document",
     }
     return groups.get(ext, "file")
 

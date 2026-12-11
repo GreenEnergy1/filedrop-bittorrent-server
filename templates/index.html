@@ -6,7 +6,7 @@
   <title>{{ title }}</title>
   <link rel="icon" href="{{ url_for('static', filename='img/favicon.ico') }}" sizes="any">
   <link rel="apple-touch-icon" href="{{ url_for('static', filename='img/icon.png') }}">
-  <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/uicons-regular-rounded/css/uicons-regular-rounded.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/flaticon/uicons-regular-rounded.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
@@ -48,7 +48,7 @@
           <div class="file-entry">
             <div class="browser-row file-row" data-name="{{ item.path|lower }}">
               <span class="entry-name" style="--depth: {{ depth }}">
-                <i class="fi fi-rr-file-{{ item.icon }} entry-icon file-icon icon-{{ item.icon }}" aria-hidden="true"></i>
+                <i class="fi fi-rr-{{ item.icon }} entry-icon file-icon icon-{{ item.icon }}" aria-hidden="true"></i>
                 <span class="entry-label" title="{{ item.name }}">{{ item.name }}</span>
               </span>
               <span class="entry-size">{{ item.size_label }}</span>
@@ -80,6 +80,7 @@
     <p>Copy files into <code>{{ files_dir }}</code> and refresh this page.</p>
   </section>
   {% endif %}
+  <footer class="icon-attribution">File icons by <a href="https://www.flaticon.com/uicons" target="_blank" rel="noopener noreferrer">Flaticon UIcons</a>.</footer>
 </main>
 <script>
   const filter = document.getElementById("filter");
