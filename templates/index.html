@@ -103,7 +103,8 @@
         if (query && (hasVisibleChild || folderMatches)) folder.open = true;
         if (!query) folder.hidden = false;
       });
-      const visibleFolders = [...browser.querySelectorAll('.folder-node')].filter(folder => !folder.hidden).length;\n      noMatch.hidden = visible > 0 || visibleFolders > 0;
+      const visibleFolders = [...browser.querySelectorAll('.folder-node')].filter(folder => !folder.hidden).length;
+      noMatch.hidden = visible > 0 || visibleFolders > 0;
     });
   }
 
