@@ -98,8 +98,9 @@
       });
       [...browser.querySelectorAll(".folder-node")].reverse().forEach(folder => {
         const hasVisibleFile = Boolean(folder.querySelector(".file-row:not([hidden])"));
-        folder.hidden = Boolean(query && !hasVisibleFile);
-        if (query && hasVisibleFile) folder.open = true;
+        const folderMatches = Boolean(query && folder.dataset.name.includes(query));
+        folder.hidden = Boolean(query && !hasVisibleFile && !folderMatches);
+        if (query && (hasVisibleFile || folderMatches)) folder.open = true;
         if (!query) folder.hidden = false;
       });
       noMatch.hidden = visible > 0;
