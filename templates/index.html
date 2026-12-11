@@ -19,7 +19,7 @@
     <p class="summary">{{ files|length }} file{{ '' if files|length == 1 else 's' }} · {{ total }} total</p>
   </header>
 
-  {% if files %}
+  {% if tree %}
   <label class="filter">
     <span>Search files and folders</span>
     <input id="filter" type="search" placeholder="Search by file or folder name…" autocomplete="off">
@@ -97,13 +97,13 @@
         if (match) visible++;
       });
       [...browser.querySelectorAll(".folder-node")].reverse().forEach(folder => {
-        const hasVisibleFile = Boolean(folder.querySelector(".file-row:not([hidden])"));
+        const hasVisibleChild = Boolean(folder.querySelector(".file-row:not([hidden]), .folder-node:not([hidden])"));
         const folderMatches = Boolean(query && folder.dataset.name.includes(query));
-        folder.hidden = Boolean(query && !hasVisibleFile && !folderMatches);
-        if (query && (hasVisibleFile || folderMatches)) folder.open = true;
+        folder.hidden = Boolean(query && !hasVisibleChild && !folderMatches);
+        if (query && (hasVisibleChild || folderMatches)) folder.open = true;
         if (!query) folder.hidden = false;
       });
-      noMatch.hidden = visible > 0;
+      const visibleFolders = [...browser.querySelectorAll('.folder-node')].filter(folder => !folder.hidden).length;\n      noMatch.hidden = visible > 0 || visibleFolders > 0;
     });
   }
 
