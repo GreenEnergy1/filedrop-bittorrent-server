@@ -78,18 +78,33 @@ def list_files():
 
 def build_tree(files):
     root = {"kind": "folder", "name": "", "path": "", "children": {}, "size": 0}
-    for file_info in files:
-        parts = Path(file_info["path"]).parts
+
+    def ensure_folder(relative_path):
         node = root
         parent_parts = []
-        for part in parts[:-1]:
+        for part in Path(relative_path).parts:
             parent_parts.append(part)
             folder_path = "/".join(parent_parts)
             node = node["children"].setdefault(part, {
                 "kind": "folder", "name": part, "path": folder_path,
                 "children": {}, "size": 0,
             })
-        node["children"][parts[-1]] = {**file_info, "kind": "file", "name": parts[-1]}
+        return node
+
+    # Preserve empty directories as visible folders too.
+    for folder in FILES_DIR.rglob("*"):
+        if folder.is_symlink() or not folder.is_dir():
+            continue
+        relative = folder.relative_to(FILES_DIR)
+        if not is_hidden(relative):
+            ensure_folder(relative)
+
+    for file_info in files:
+        parts = Path(file_info["path"]).parts
+        parent = ensure_folder(Path(*parts[:-1])) if len(parts) > 1 else root
+        parent["children"][parts[-1]] = {
+            **file_info, "kind": "file", "name": parts[-1],
+        }
 
     def finalize(node):
         children = list(node["children"].values())
@@ -104,7 +119,6 @@ def build_tree(files):
 
     finalize(root)
     return root["children"]
-
 
 def resolve_file(filename: str):
     rel = Path(filename)
